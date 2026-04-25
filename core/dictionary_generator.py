@@ -1,37 +1,34 @@
+import itertools
 
-def generate_wordlist(name, dob, min_len, max_len):
-    wordlist = set()
 
-    name_lower = name.lower()
-    name_cap = name.capitalize()
-    name_upper = name.upper()
+def generate_wordlist(name, dob, min_len, max_len, progress_callback=None):
+    name = name.lower()
+    chars = list(set(name + dob))
 
-    day = dob[:2]
-    month = dob[2:4]
-    year = dob[-2:]
+    total = sum(len(chars) ** i for i in range(min_len, max_len + 1))
+    count = 0
 
-    base = [name_lower, name_cap, name_upper]
+    wordlist = []
 
-    numbers = ["1", "12", "123", day, month, year]
-    symbols = ["@", "#", "!", "_"]
+    for i in range(min_len, max_len + 1):
+        for combo in itertools.product(chars, repeat=i):
+            word = ''.join(combo)
+            count += 1
 
-    for b in base:
-        for n in numbers:
-            wordlist.add(b + n)
-            wordlist.add(n + b)
+            variants = [
+                word,
+                word.capitalize(),
+                word.upper(),
+                word + "@",
+                word + "123",
+                word + dob[-2:],
+                word.replace("a", "@").replace("o", "0")
+            ]
 
-        for s in symbols:
-            wordlist.add(b + s)
-            wordlist.add(s + b)
+            wordlist.extend(variants)
 
-        for n in numbers:
-            for s in symbols:
-                wordlist.add(b + s + n)
-                wordlist.add(n + s + b)
+            if progress_callback and count % max(1, total // 100) == 0:
+                percent = (count / total) * 100
+                progress_callback(percent)
 
-    # special patterns
-    wordlist.add("1" + name_cap + "123")
-    wordlist.add(name_cap + "@123")
-
-    # filter length
-    return [w for w in wordlist if min_len <= len(w) <= max_len]
+    return list(set(wordlist))

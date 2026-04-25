@@ -1,14 +1,18 @@
 def extract_linux_shadow():
-    hashes = []
-
     try:
         with open("/etc/shadow", "r") as f:
-            for line in f:
-                parts = line.split(":")
-                user = parts[0]
-                hash_val = parts[1]
-                hashes.append((user, hash_val))
-    except PermissionError:
-        print("[!] Permission denied. Run with sudo.")
+            lines = f.readlines()
 
-    return hashes
+        result = []
+        for line in lines:
+            parts = line.split(":")
+            result.append((parts[0], parts[1]))
+
+        return result
+
+    except PermissionError:
+        return "[!] Run with sudo to access /etc/shadow"
+
+
+def extract_windows_sam():
+    return "[!] Windows SAM extraction (Demo only)"
