@@ -1,0 +1,9 @@
+
+===== PASSWORD SECURITY REPORT =====
+
+User: Albert
+Password Found: 1Albert123
+Time: 0.0001 sec
+Strength: Strong
+Entropy: 59.54
+----------------------------------------
